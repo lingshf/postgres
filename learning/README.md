@@ -15,16 +15,17 @@
 
 ## 0. 验证状态（重要）
 
-在 WSL Ubuntu 24.04（20 核）中，从 GitHub **全新 clone `learning` 分支**后实际执行过的步骤：
+在 WSL Ubuntu 24.04（20 核）中，从 GitHub **全新 clone `learning` 分支**后实际执行过的步骤（2026-12-04）：
 
 | 步骤 | 状态 | 说明 |
 |---|---|---|
-| `git clone -b learning` 到 `~/`（非 `/mnt/c`） | ✅ 已验证 | |
-| `bash learning/demo.sh check` 能正确报告缺失工具 | ✅ 已验证 | |
+| `git clone -b learning` 到 `~/`（非 `/mnt/c`），`demo.sh` 为 LF 换行且可执行 | ✅ 已验证 | |
+| `bash learning/demo.sh check` 能正确报告缺失工具 | ✅ 已验证 | 输出 `MISSING required tools: bison flex` |
 | `src/include/catalog/duplicate_oids`（检查新 OID 9876 不冲突） | ✅ 已验证 | 无输出 = 无冲突 |
-| `./configure --without-icu --without-readline` | ✅ 已验证 | |
-| 用 perl 生成 catalog / fmgr 头文件（`fmgroids.h`、`fmgrprotos.h` 中出现 `learning_hello`） | ✅ 已验证 | 证明 `pg_proc.dat` 的新条目被正确解析 |
-| 单独编译 `src/backend/utils/adt/misc.o`（含新 C 函数） | ✅ 已验证 | gcc 无警告无错误 |
+| 不装 bison 直接 `./configure` | ✅ 已验证会失败 | `configure: error: bison not found`（预期行为） |
+| `./configure --without-icu --without-readline`（临时用只打印版本号的假 bison/flex 绕过检查） | ✅ 已验证 | 仅用于下面两步的局部验证，验证后已删除该目录 |
+| `make -C src/backend/utils fmgr-stamp`（perl 生成 fmgr 表） | ✅ 已验证 | `fmgroids.h` 出现 `#define F_LEARNING_HELLO 9876`，`fmgrtab.c` 出现 `{ 9876, 1, true, false, "learning_hello", learning_hello }` |
+| 编译 `src/backend/utils/adt/misc.o`、`src/backend/utils/fmgrtab.o` | ✅ 已验证 | gcc 无警告无错误，`nm misc.o` 有 `T learning_hello` |
 | 完整 `make` / `make install` / `initdb` / 启动 / `psql` | ⏳ **待用户验证** | 需要先安装 `bison`、`flex`（git 源码里的 SQL 语法分析器 `gram.y` 必须用 bison 生成） |
 | `bash learning/demo.sh all` 原版 vs 修改版对比 | ⏳ **待用户验证** | 同上 |
 | `make check`（回归测试，含新增的 `misc_functions` 用例） | ⏳ **待用户验证** | 同上 |
@@ -389,7 +390,7 @@ postgres=# SELECT learning_hello('gdb');  -- 会卡住，因为停在断点
 
 | 现象 | 原因 / 解决 |
 |---|---|
-| configure 报 `bison`/`flex` 相关错误，或 make 报 `gram.c` 缺失 | 没装 `bison flex`，见 4.2 |
+| `configure: error: bison not found`（或 flex），或 make 报 `gram.c` 缺失 | 没装 `bison flex`，见 4.2 |
 | `configure: error: readline library not found` | 装 `libreadline-dev`，或加 `--without-readline` |
 | `configure: error: ICU library not found` | 加 `--without-icu`，或装 `libicu-dev pkg-config` |
 | `$'\r': command not found` | 在 `/mnt/c` 下 clone 导致 CRLF。回到 `~` 重新 clone |
