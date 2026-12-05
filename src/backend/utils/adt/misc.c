@@ -539,6 +539,22 @@ pg_typeof(PG_FUNCTION_ARGS)
 
 
 /*
+ * learning_hello(text) - sample built-in function for the learning/ docs.
+ *
+ * SELECT learning_hello('WSL') returns a greeting, so you can see that the
+ * server binary you are running includes your own code change.
+ */
+Datum
+learning_hello(PG_FUNCTION_ARGS)
+{
+	char	   *name = text_to_cstring(PG_GETARG_TEXT_PP(0));
+
+	PG_RETURN_TEXT_P(cstring_to_text(psprintf("Hello, %s! (from learning_hello in your modified PostgreSQL)",
+											  name)));
+}
+
+
+/*
  * Return the base type of the argument.
  *		If the given type is a domain, return its base type;
  *		otherwise return the type's own OID.

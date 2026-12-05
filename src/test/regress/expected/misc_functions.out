@@ -901,3 +901,10 @@ SELECT test_pg_locale_apis(to_regcollation('en-x-icu'));
  
 (1 row)
 
+-- learning_hello(): sample function described in learning/README.md
+SELECT learning_hello('WSL') = 'Hello, WSL! (from learning_hello in your modified PostgreSQL)' AS ok;
+ ok 
+----
+ t
+(1 row)
+

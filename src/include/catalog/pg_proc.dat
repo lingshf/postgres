@@ -6974,6 +6974,9 @@
   proname => 'pg_current_logfile', proisstrict => 'f', provolatile => 'v',
   prorettype => 'text', proargtypes => 'text',
   prosrc => 'pg_current_logfile_1arg', proacl => '{POSTGRES=X,pg_monitor=X}' },
+{ oid => '9876', descr => 'sample function from the learning/ docs',
+  proname => 'learning_hello', prorettype => 'text', proargtypes => 'text',
+  prosrc => 'learning_hello' },
 
 { oid => '2623', descr => 'get information about file',
   proname => 'pg_stat_file', provolatile => 'v', prorettype => 'record',

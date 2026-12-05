@@ -381,3 +381,6 @@ SELECT test_pg_locale_apis(to_regcollation('pg_c_utf8'));
 
 -- en-x-icu is present when ICU collations were imported at initdb.
 SELECT test_pg_locale_apis(to_regcollation('en-x-icu'));
+
+-- learning_hello(): sample function described in learning/README.md
+SELECT learning_hello('WSL') = 'Hello, WSL! (from learning_hello in your modified PostgreSQL)' AS ok;
